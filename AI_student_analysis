@@ -1,0 +1,332 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+df = pd.read_csv(
+    r"C:\Users\shivk\Downloads\ai_student_impact_dataset.csv"
+)
+
+
+print("\n========= DATASET LOADED ===========")
+
+
+print("\nFIRST 5 ROWS")
+print(df.head())
+
+
+print("\nDATASET SHAPE")
+print(df.shape)
+
+
+print("\nCOLUMN NAMES")
+print(df.columns)
+
+
+print("\nDATA TYPES")
+print(df.dtypes)
+
+
+print("\nDATASET INFO")
+df.info()
+
+
+print("\nMISSING VALUES")
+print(df.isnull().sum())
+
+
+df = df.dropna()
+
+
+print("\nROWS AFTER CLEANING")
+print(df.shape)
+
+
+
+print("\nSTATISTICAL SUMMARY")
+print(df.describe())
+
+
+
+print("\nAVERAGE WEEKLY AI HOURS")
+
+print(
+    df["Weekly_GenAI_Hours"].mean()
+)
+
+
+
+print("\nAVERAGE TRADITIONAL STUDY HOURS")
+
+print(
+    df["Traditional_Study_Hours"].mean()
+)
+
+
+
+print("\nMAJOR WISE ANALYSIS")
+
+
+major_analysis = df.groupby(
+    "Major_Category"
+).agg({
+
+    "Weekly_GenAI_Hours": "mean",
+
+    "Traditional_Study_Hours": "mean",
+
+    "Skill_Retention_Score": "mean"
+
+})
+
+
+print(major_analysis)
+
+
+
+print("\nDEPENDENCY VS RETENTION")
+
+
+dependency_analysis = df.groupby(
+
+    "Perceived_AI_Dependency"
+
+)["Skill_Retention_Score"].mean()
+
+
+print(dependency_analysis)
+
+
+
+df["AI_User_Type"] = pd.cut(
+
+    df["Weekly_GenAI_Hours"],
+
+    bins=[0,5,10,15,20,100],
+
+    labels=[
+
+        "Low",
+
+        "Moderate",
+
+        "High",
+
+        "Very High",
+
+        "Extreme"
+
+    ]
+
+)
+
+
+
+print("\nRETENTION BY AI USER TYPE")
+
+
+retention_analysis = df.groupby(
+
+    "AI_User_Type",
+
+    observed=False
+
+)["Skill_Retention_Score"].mean()
+
+
+print(retention_analysis)
+
+
+
+print("\nSTUDENTS BY MAJOR")
+
+
+print(
+    df["Major_Category"].value_counts()
+)
+
+
+
+print("\nTOP 10 AI USERS")
+
+
+top_users = df.sort_values(
+
+    by="Weekly_GenAI_Hours",
+
+    ascending=False
+
+)
+
+
+print(
+
+    top_users[
+
+        [
+
+        "Student_ID",
+
+        "Major_Category",
+
+        "Weekly_GenAI_Hours"
+
+        ]
+
+    ].head(10)
+
+)
+
+
+
+plt.figure(figsize=(8,5))
+
+plt.hist(
+
+    df["Weekly_GenAI_Hours"],
+
+    bins=10
+
+)
+
+plt.title(
+    "Distribution of Weekly GenAI Hours"
+)
+
+plt.xlabel(
+    "AI Hours"
+)
+
+plt.ylabel(
+    "Number of Students"
+)
+
+plt.show()
+
+
+
+plt.figure(figsize=(10,5))
+
+
+major_analysis["Weekly_GenAI_Hours"].plot(
+
+    kind="bar"
+
+)
+
+
+plt.title(
+    "Average AI Usage by Major"
+)
+
+plt.xlabel(
+    "Major Category"
+)
+
+plt.ylabel(
+    "Average AI Hours"
+)
+
+plt.xticks(rotation=45)
+
+plt.show()
+
+
+
+plt.figure(figsize=(8,5))
+
+
+dependency_analysis.plot(
+
+    kind="bar"
+
+)
+
+
+plt.title(
+    "AI Dependency vs Skill Retention"
+)
+
+plt.xlabel(
+    "AI Dependency"
+)
+
+plt.ylabel(
+    "Retention Score"
+)
+
+plt.xticks(rotation=45)
+
+plt.show()
+
+
+
+plt.figure(figsize=(8,5))
+
+
+plt.scatter(
+
+    df["Weekly_GenAI_Hours"],
+
+    df["Skill_Retention_Score"]
+
+)
+
+
+plt.title(
+    "AI Hours vs Skill Retention"
+)
+
+plt.xlabel(
+    "Weekly AI Hours"
+)
+
+plt.ylabel(
+    "Skill Retention Score"
+)
+
+plt.show()
+
+
+
+plt.figure(figsize=(8,5))
+
+
+retention_analysis.plot(
+
+    kind="line",
+
+    marker="o"
+
+)
+
+
+plt.title(
+    "Retention Score by AI User Type"
+)
+
+plt.xlabel(
+    "AI User Type"
+)
+
+plt.ylabel(
+    "Average Retention Score"
+)
+
+plt.grid(True)
+
+plt.show()
+
+
+
+df.to_csv(
+
+    r"C:\Users\shivk\Downloads\clean_ai_student_impact_dataset.csv",
+
+    index=False
+
+)
+
+
+print(
+    "\nClean Dataset exported successfully."
+)
